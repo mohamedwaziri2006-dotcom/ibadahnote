@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#065f46" />
+  <title>IbadahNote</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>Ibadah<span>Note</span></h1>
+      <p id="hijriSub">Inapakia tarehe...</p>
+    </div>
+    <button id="installBtn" class="install-btn" hidden>
+      <i class="fa-solid fa-download"></i> Install
+    </button>
+  </header>
+
+  <main class="app-main">
+    <!-- 1. HOME -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="card summary-card">
+        <div>
+          <span class="label">Salaam, <strong id="headerName">Mwumini</strong></span>
+          <h2 id="todayScore">0 / 5 Sala</h2>
+        </div>
+        <div class="streak-pill">
+          <i class="fa-solid fa-fire"></i> <span id="tasbihTotalToday">0</span> Dhikr
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Sala za Leo</h3>
+        <div class="prayer-checks" id="prayerChecks">
+          <label><input type="checkbox" data-prayer="fajr" /> Alfajiri</label>
+          <label><input type="checkbox" data-prayer="dhuhr" /> Adhuhuri</label>
+          <label><input type="checkbox" data-prayer="asr" /> Alasiri</label>
+          <label><input type="checkbox" data-prayer="maghrib" /> Magharibi</label>
+          <label><input type="checkbox" data-prayer="isha" /> Isha</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h3>Nyakati za Sala</h3>
+          <span id="activeCityBadge" class="city-badge">Dar es Salaam</span>
+        </div>
+        <div class="times-grid">
+          <div class="time-pill"><span>Alfajiri</span><strong id="t-Fajr">--:--</strong></div>
+          <div class="time-pill"><span>Adhuhuri</span><strong id="t-Dhuhr">--:--</strong></div>
+          <div class="time-pill"><span>Alasiri</span><strong id="t-Asr">--:--</strong></div>
+          <div class="time-pill"><span>Magharibi</span><strong id="t-Maghrib">--:--</strong></div>
+          <div class="time-pill"><span>Isha</span><strong id="t-Isha">--:--</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Note ya Ibada</h3>
+        <textarea id="ibadahNoteInput" rows="3" placeholder="Andika tafakari, saumu, sadaqah, au aya uliyosoma leo..."></textarea>
+        <button id="saveNoteBtn" class="btn-primary">
+          <i class="fa-solid fa-floppy-disk"></i> Hifadhi Note
+        </button>
+        <ul id="notesList" class="notes-list"></ul>
+      </div>
+
+      <div class="card dua-item">
+        <span class="tag">Dua ya Leo</span>
+        <p class="ar">رَبِّ زِدْنِي عِلْمًا</p>
+        <p class="tr">Mola wangu, nizidishie elimu.</p>
+      </div>
+    </section>
+
+    <!-- 2. QIBLA -->
+    <section id="tab-qibla" class="tab-panel">
+      <div class="card center">
+        <h3>Mwelekeo wa Qibla</h3>
+        <p class="muted-sm" id="qiblaStatus">Inakokotoa kutumia mji uliopo...</p>
+
+        <div class="compass-ring">
+          <div class="compass-needle" id="qiblaNeedle">
+            <i class="fa-solid fa-kaaba"></i>
+          </div>
+        </div>
+
+        <p class="qibla-deg"><strong id="qiblaBearing">--°</strong> kutoka Kaskazini</p>
+        <button id="enableCompassBtn" class="btn-secondary-outline">
+          <i class="fa-solid fa-compass"></i> Washa Sensor ya Simu (Compass)
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. TASBIH -->
+    <section id="tab-tasbih" class="tab-panel">
+      <div class="card center">
+        <div class="dhikr-pills">
+          <button class="dhikr-chip active" data-dhikr="SubhanAllah">SubhanAllah</button>
+          <button class="dhikr-chip" data-dhikr="Alhamdulillah">Alhamdulillah</button>
+          <button class="dhikr-chip" data-dhikr="Allahu Akbar">Allahu Akbar</button>
+          <button class="dhikr-chip" data-dhikr="Astaghfirullah">Astaghfirullah</button>
+        </div>
+        <h2 id="activeDhikrLabel">SubhanAllah</h2>
+        <button id="tapTasbih" class="tasbih-ring">
+          <span id="tasbihNumber">0</span>
+          <small>Gusa Kuhesabu</small>
+        </button>
+        <button id="resetTasbih" class="btn-danger-soft">Reset</button>
+      </div>
+    </section>
+
+    <!-- 4. STATISTICS -->
+    <section id="tab-statistics" class="tab-panel">
+      <div class="stats-grid">
+        <div class="card stat-box">
+          <span class="label">Jumla ya Sala (Siku 7)</span>
+          <strong id="statPrayers7">0 / 35</strong>
+        </div>
+        <div class="card stat-box">
+          <span class="label">Jumla ya Dhikr (Siku 7)</span>
+          <strong id="statTasbih7">0</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Muhtasari wa Siku 7</h3>
+        <div id="weeklyBreakdown" class="weekly-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. PROFILE -->
+    <section id="tab-profile" class="tab-panel">
+      <div class="card">
+        <h3>Wasifu & Mipangilio</h3>
+        <label class="field-label" for="profileNameInput">Jina Lako</label>
+        <input id="profileNameInput" type="text" placeholder="Mfano: Mohamed" />
+
+        <label class="field-label" for="citySelect">Mji wa Nyakati za Sala & Qibla</label>
+        <select id="citySelect">
+          <option value="Dar es Salaam">Dar es Salaam</option>
+          <option value="Dodoma">Dodoma</option>
+          <option value="Arusha">Arusha</option>
+          <option value="Mwanza">Mwanza</option>
+          <option value="Zanzibar">Zanzibar</option>
+          <option value="Mbeya">Mbeya</option>
+        </select>
+
+        <button id="saveProfileBtn" class="btn-primary">
+          <i class="fa-solid fa-check"></i> Hifadhi Wasifu
+        </button>
+      </div>
+
+      <div class="card">
+        <h3>Data ya App</h3>
+        <div class="row-gap">
+          <button id="exportDataBtn" class="btn-secondary-outline">
+            <i class="fa-solid fa-file-export"></i> Export JSON
+          </button>
+          <button id="clearDataBtn" class="btn-danger-soft">
+            <i class="fa-solid fa-trash"></i> Futa Data
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Urambazaji mkuu">
+    <button class="nav-btn active" data-tab="tab-home">
+      <i class="fa-solid fa-house"></i><span>Home</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-qibla">
+      <i class="fa-solid fa-compass"></i><span>Qibla</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-tasbih">
+      <i class="fa-solid fa-hands-praying"></i><span>Tasbih</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-statistics">
+      <i class="fa-solid fa-chart-column"></i><span>Statistics</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-profile">
+      <i class="fa-solid fa-user"></i><span>Profile</span>
+    </button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
