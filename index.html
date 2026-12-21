@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sw">
+<html lang="sw" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@500;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -18,69 +18,98 @@
       <h1>Ibadah<span>Note</span></h1>
       <p id="hijriSub">Inapakia tarehe...</p>
     </div>
-    <button id="installBtn" class="install-btn" hidden>
-      <i class="fa-solid fa-download"></i> Install
-    </button>
+
+    <div class="header-actions">
+      <button id="langBtn" class="lang-pill" type="button" aria-label="Change language" title="SW / EN / AR">
+        <i class="fa-solid fa-globe"></i>
+        <span id="langCode">SW</span>
+      </button>
+
+      <button id="notifBtn" class="notif-btn" type="button" aria-label="Notifications" aria-expanded="false">
+        <i class="fa-regular fa-bell"></i>
+        <span id="notifDot" class="notif-dot" hidden></span>
+      </button>
+
+      <button id="installBtn" class="install-btn" type="button" hidden>
+        <i class="fa-solid fa-download"></i>
+        <span id="installText">Install</span>
+      </button>
+    </div>
   </header>
+
+  <!-- Notification Drawer / Popover -->
+  <aside id="notifPanel" class="notif-panel" hidden>
+    <div class="notif-panel-head">
+      <strong id="notifTitle">Vikumbusho vya Sala</strong>
+      <button id="closeNotifBtn" class="icon-close" type="button" aria-label="Close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <p id="notifStatus" class="muted-sm">Hali haijawashwa.</p>
+    <div class="row-gap">
+      <button id="enableNotifBtn" class="btn-primary-sm" type="button">Washa</button>
+      <button id="testNotifBtn" class="btn-secondary-outline" type="button">Jaribu</button>
+    </div>
+  </aside>
 
   <main class="app-main">
     <!-- 1. HOME -->
     <section id="tab-home" class="tab-panel active">
       <div class="card summary-card">
         <div>
-          <span class="label">Salaam, <strong id="headerName">Mwumini</strong></span>
+          <span class="label"><span id="salaamLabel">Salaam</span>, <strong id="headerName">Mwumini</strong></span>
           <h2 id="todayScore">0 / 5 Sala</h2>
         </div>
         <div class="streak-pill">
-          <i class="fa-solid fa-fire"></i> <span id="tasbihTotalToday">0</span> Dhikr
+          <i class="fa-solid fa-fire"></i> <span id="tasbihTotalToday">0</span> <span id="dhikrUnit">Dhikr</span>
         </div>
       </div>
 
       <div class="card">
-        <h3>Sala za Leo</h3>
+        <h3 id="todayPrayersTitle">Sala za Leo</h3>
         <div class="prayer-checks" id="prayerChecks">
-          <label><input type="checkbox" data-prayer="fajr" /> Alfajiri</label>
-          <label><input type="checkbox" data-prayer="dhuhr" /> Adhuhuri</label>
-          <label><input type="checkbox" data-prayer="asr" /> Alasiri</label>
-          <label><input type="checkbox" data-prayer="maghrib" /> Magharibi</label>
-          <label><input type="checkbox" data-prayer="isha" /> Isha</label>
+          <label><input type="checkbox" data-prayer="fajr" /> <span data-p-label="fajr">Alfajiri</span></label>
+          <label><input type="checkbox" data-prayer="dhuhr" /> <span data-p-label="dhuhr">Adhuhuri</span></label>
+          <label><input type="checkbox" data-prayer="asr" /> <span data-p-label="asr">Alasiri</span></label>
+          <label><input type="checkbox" data-prayer="maghrib" /> <span data-p-label="maghrib">Magharibi</span></label>
+          <label><input type="checkbox" data-prayer="isha" /> <span data-p-label="isha">Isha</span></label>
         </div>
       </div>
 
       <div class="card">
         <div class="row-between">
-          <h3>Nyakati za Sala</h3>
+          <h3 id="homeTimesTitle">Nyakati za Sala</h3>
           <span id="activeCityBadge" class="city-badge">Dar es Salaam</span>
         </div>
         <div class="times-grid">
-          <div class="time-pill"><span>Alfajiri</span><strong id="t-Fajr">--:--</strong></div>
-          <div class="time-pill"><span>Adhuhuri</span><strong id="t-Dhuhr">--:--</strong></div>
-          <div class="time-pill"><span>Alasiri</span><strong id="t-Asr">--:--</strong></div>
-          <div class="time-pill"><span>Magharibi</span><strong id="t-Maghrib">--:--</strong></div>
-          <div class="time-pill"><span>Isha</span><strong id="t-Isha">--:--</strong></div>
+          <div class="time-pill"><span data-p-label="fajr">Alfajiri</span><strong id="t-Fajr">--:--</strong></div>
+          <div class="time-pill"><span data-p-label="dhuhr">Adhuhuri</span><strong id="t-Dhuhr">--:--</strong></div>
+          <div class="time-pill"><span data-p-label="asr">Alasiri</span><strong id="t-Asr">--:--</strong></div>
+          <div class="time-pill"><span data-p-label="maghrib">Magharibi</span><strong id="t-Maghrib">--:--</strong></div>
+          <div class="time-pill"><span data-p-label="isha">Isha</span><strong id="t-Isha">--:--</strong></div>
         </div>
       </div>
 
       <div class="card">
-        <h3>Note ya Ibada</h3>
+        <h3 id="noteTitle">Note ya Ibada</h3>
         <textarea id="ibadahNoteInput" rows="3" placeholder="Andika tafakari, saumu, sadaqah, au aya uliyosoma leo..."></textarea>
-        <button id="saveNoteBtn" class="btn-primary">
-          <i class="fa-solid fa-floppy-disk"></i> Hifadhi Note
+        <button id="saveNoteBtn" class="btn-primary" type="button">
+          <i class="fa-solid fa-floppy-disk"></i> <span id="saveNoteText">Hifadhi Note</span>
         </button>
         <ul id="notesList" class="notes-list"></ul>
       </div>
 
       <div class="card dua-item">
-        <span class="tag">Dua ya Leo</span>
+        <span class="tag" id="duaTag">Dua ya Leo</span>
         <p class="ar">رَبِّ زِدْنِي عِلْمًا</p>
-        <p class="tr">Mola wangu, nizidishie elimu.</p>
+        <p class="tr" id="duaText">Mola wangu, nizidishie elimu.</p>
       </div>
     </section>
 
     <!-- 2. QIBLA -->
     <section id="tab-qibla" class="tab-panel">
       <div class="card center">
-        <h3>Mwelekeo wa Qibla</h3>
+        <h3 id="qiblaTitle">Mwelekeo wa Qibla</h3>
         <p class="muted-sm" id="qiblaStatus">Inakokotoa kutumia mji uliopo...</p>
 
         <div class="compass-ring">
@@ -89,9 +118,9 @@
           </div>
         </div>
 
-        <p class="qibla-deg"><strong id="qiblaBearing">--°</strong> kutoka Kaskazini</p>
-        <button id="enableCompassBtn" class="btn-secondary-outline">
-          <i class="fa-solid fa-compass"></i> Washa Sensor ya Simu (Compass)
+        <p class="qibla-deg"><strong id="qiblaBearing">--°</strong> <span id="fromNorthText">kutoka Kaskazini</span></p>
+        <button id="enableCompassBtn" class="btn-secondary-outline" type="button">
+          <i class="fa-solid fa-compass"></i> <span id="enableCompassText">Washa Sensor ya Simu (Compass)</span>
         </button>
       </div>
     </section>
@@ -100,17 +129,17 @@
     <section id="tab-tasbih" class="tab-panel">
       <div class="card center">
         <div class="dhikr-pills">
-          <button class="dhikr-chip active" data-dhikr="SubhanAllah">SubhanAllah</button>
-          <button class="dhikr-chip" data-dhikr="Alhamdulillah">Alhamdulillah</button>
-          <button class="dhikr-chip" data-dhikr="Allahu Akbar">Allahu Akbar</button>
-          <button class="dhikr-chip" data-dhikr="Astaghfirullah">Astaghfirullah</button>
+          <button class="dhikr-chip active" type="button" data-dhikr="SubhanAllah">SubhanAllah</button>
+          <button class="dhikr-chip" type="button" data-dhikr="Alhamdulillah">Alhamdulillah</button>
+          <button class="dhikr-chip" type="button" data-dhikr="Allahu Akbar">Allahu Akbar</button>
+          <button class="dhikr-chip" type="button" data-dhikr="Astaghfirullah">Astaghfirullah</button>
         </div>
         <h2 id="activeDhikrLabel">SubhanAllah</h2>
-        <button id="tapTasbih" class="tasbih-ring">
+        <button id="tapTasbih" class="tasbih-ring" type="button">
           <span id="tasbihNumber">0</span>
-          <small>Gusa Kuhesabu</small>
+          <small id="tapText">Gusa Kuhesabu</small>
         </button>
-        <button id="resetTasbih" class="btn-danger-soft">Reset</button>
+        <button id="resetTasbih" class="btn-danger-soft" type="button">Reset</button>
       </div>
     </section>
 
@@ -118,17 +147,17 @@
     <section id="tab-statistics" class="tab-panel">
       <div class="stats-grid">
         <div class="card stat-box">
-          <span class="label">Jumla ya Sala (Siku 7)</span>
+          <span class="label" id="statPrayersLabel">Jumla ya Sala (Siku 7)</span>
           <strong id="statPrayers7">0 / 35</strong>
         </div>
         <div class="card stat-box">
-          <span class="label">Jumla ya Dhikr (Siku 7)</span>
+          <span class="label" id="statTasbihLabel">Jumla ya Dhikr (Siku 7)</span>
           <strong id="statTasbih7">0</strong>
         </div>
       </div>
 
       <div class="card">
-        <h3>Muhtasari wa Siku 7</h3>
+        <h3 id="weeklyTitle">Muhtasari wa Siku 7</h3>
         <div id="weeklyBreakdown" class="weekly-list"></div>
       </div>
     </section>
@@ -136,11 +165,11 @@
     <!-- 5. PROFILE -->
     <section id="tab-profile" class="tab-panel">
       <div class="card">
-        <h3>Wasifu & Mipangilio</h3>
-        <label class="field-label" for="profileNameInput">Jina Lako</label>
+        <h3 id="profileTitle">Wasifu & Mipangilio</h3>
+        <label class="field-label" for="profileNameInput" id="nameLabel">Jina Lako</label>
         <input id="profileNameInput" type="text" placeholder="Mfano: Mohamed" />
 
-        <label class="field-label" for="citySelect">Mji wa Nyakati za Sala & Qibla</label>
+        <label class="field-label" for="citySelect" id="cityLabel">Mji wa Nyakati za Sala & Qibla</label>
         <select id="citySelect">
           <option value="Dar es Salaam">Dar es Salaam</option>
           <option value="Dodoma">Dodoma</option>
@@ -150,19 +179,19 @@
           <option value="Mbeya">Mbeya</option>
         </select>
 
-        <button id="saveProfileBtn" class="btn-primary">
-          <i class="fa-solid fa-check"></i> Hifadhi Wasifu
+        <button id="saveProfileBtn" class="btn-primary" type="button">
+          <i class="fa-solid fa-check"></i> <span id="saveProfileText">Hifadhi Wasifu</span>
         </button>
       </div>
 
       <div class="card">
-        <h3>Data ya App</h3>
+        <h3 id="dataTitle">Data ya App</h3>
         <div class="row-gap">
-          <button id="exportDataBtn" class="btn-secondary-outline">
+          <button id="exportDataBtn" class="btn-secondary-outline" type="button">
             <i class="fa-solid fa-file-export"></i> Export JSON
           </button>
-          <button id="clearDataBtn" class="btn-danger-soft">
-            <i class="fa-solid fa-trash"></i> Futa Data
+          <button id="clearDataBtn" class="btn-danger-soft" type="button">
+            <i class="fa-solid fa-trash"></i> <span id="clearDataText">Futa Data</span>
           </button>
         </div>
       </div>
@@ -170,20 +199,20 @@
   </main>
 
   <nav class="bottom-nav" aria-label="Urambazaji mkuu">
-    <button class="nav-btn active" data-tab="tab-home">
-      <i class="fa-solid fa-house"></i><span>Home</span>
+    <button class="nav-btn active" type="button" data-tab="tab-home">
+      <i class="fa-solid fa-house"></i><span data-nav="home">Home</span>
     </button>
-    <button class="nav-btn" data-tab="tab-qibla">
-      <i class="fa-solid fa-compass"></i><span>Qibla</span>
+    <button class="nav-btn" type="button" data-tab="tab-qibla">
+      <i class="fa-solid fa-compass"></i><span data-nav="qibla">Qibla</span>
     </button>
-    <button class="nav-btn" data-tab="tab-tasbih">
-      <i class="fa-solid fa-hands-praying"></i><span>Tasbih</span>
+    <button class="nav-btn" type="button" data-tab="tab-tasbih">
+      <i class="fa-solid fa-hands-praying"></i><span data-nav="tasbih">Tasbih</span>
     </button>
-    <button class="nav-btn" data-tab="tab-statistics">
-      <i class="fa-solid fa-chart-column"></i><span>Statistics</span>
+    <button class="nav-btn" type="button" data-tab="tab-statistics">
+      <i class="fa-solid fa-chart-column"></i><span data-nav="statistics">Statistics</span>
     </button>
-    <button class="nav-btn" data-tab="tab-profile">
-      <i class="fa-solid fa-user"></i><span>Profile</span>
+    <button class="nav-btn" type="button" data-tab="tab-profile">
+      <i class="fa-solid fa-user"></i><span data-nav="profile">Profile</span>
     </button>
   </nav>
 
