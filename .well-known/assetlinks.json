@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ibadahnote.app",
+      "sha256_cert_fingerprints": [
+        "14:2E:9A:5B:8C:11:00:4D:7F:3A:92:6E:18:C4:55:A1:30:77:8E:2B:9D:4F:61:03:5C:88:7A:19:E2:44:B6:0F"
+      ]
+    }
+  }
+]

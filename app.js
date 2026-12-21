@@ -1014,3 +1014,64 @@ if (typeof profile.lat === 'number' && typeof profile.lon === 'number') {
 }
 clearInterval(window.__ibadahNextTimer);
 window.__ibadahNextTimer = setInterval(updateNextPrayerUI, 1000);
+const NOTIFIED_PRAYERS_KEY = 'ibadahnote_notified_prayers_v1';
+
+function getNotifiedMap() {
+  try {
+    return JSON.parse(safeGetStorage(NOTIFIED_PRAYERS_KEY)) || {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function markPrayerNotified(slotKey) {
+  const map = getNotifiedMap();
+  map[slotKey] = Date.now();
+  const todayPrefix = `${toLocalDateKey(new Date())}_`;
+  const cleaned = Object.fromEntries(
+    Object.entries(map).filter(([k]) => k.startsWith(todayPrefix))
+  );
+  safeSetStorage(NOTIFIED_PRAYERS_KEY, JSON.stringify(cleaned));
+}
+
+function sendPrayerNotification(id, raw) {
+  const title = 'IbadahNote';
+  const body = `${I18N[currentLang].prayers[id]} • ${raw}`;
+  const slotKey = `${toLocalDateKey(new Date())}_${id}_${raw}`;
+
+  navigator.serviceWorker?.getRegistration().then((reg) => {
+    if (reg?.showNotification) {
+      reg.showNotification(title, {
+        body,
+        icon: './ibadahnote-icon.png',
+        badge: './ibadahnote-icon.png',
+        tag: slotKey,
+        renotify: false
+      });
+    } else {
+      new Notification(title, { body, tag: slotKey });
+    }
+  }).catch(() => {});
+}
+
+function checkDuePrayerNotifications() {
+  if (!latestTimings || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const now = new Date();
+  const notified = getNotifiedMap();
+
+  for (const [id, apiKey] of PRAYER_KEYS) {
+    const rawMatch = String(latestTimings[apiKey] || '').match(/(\d{1,2}:\d{2})/);
+    if (!rawMatch) continue;
+    const raw = rawMatch[1].padStart(5, '0');
+    const target = parsePrayerTimeToDate(raw, 0);
+    if (!target) continue;
+
+    const diffSec = Math.floor((now.getTime() - target.getTime()) / 1000);
+    const slotKey = `${toLocalDateKey(now)}_${id}_${raw}`;
+    // Tuma ndani ya dakika 5 za mwanzo wa sala (hata kama app ilikuwa background)
+    if (diffSec >= 0 && diffSec <= 300 && !notified[slotKey]) {
+      markPrayerNotified(slotKey);
+      sendPrayerNotification(id, raw);
+    }
+  }
+}
