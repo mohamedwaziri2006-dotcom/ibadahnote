@@ -124,25 +124,45 @@
       </div>
     </section>
 
-    <!-- 2. QIBLA -->
+<!-- 2. QIBLA -->
     <section id="tab-qibla" class="tab-panel">
       <div class="card center">
         <h3 id="qiblaTitle">Mwelekeo wa Qibla</h3>
         <p class="muted-sm" id="qiblaStatus">Inakokotoa kutumia mji uliopo...</p>
 
-        <div class="compass-ring">
-          <div class="compass-needle" id="qiblaNeedle">
-            <i class="fa-solid fa-kaaba"></i>
+        <div class="compass-ring" aria-label="Qibla Compass">
+          <span class="compass-dir n">N</span>
+          <span class="compass-dir e">E</span>
+          <span class="compass-dir s">S</span>
+          <span class="compass-dir w">W</span>
+          <div class="compass-dial" id="qiblaDial">
+            <div class="compass-needle" id="qiblaNeedle">
+              <div class="needle-line"></div>
+              <i class="fa-solid fa-kaaba"></i>
+            </div>
           </div>
+          <div class="compass-center-dot"></div>
         </div>
 
-        <p class="qibla-deg"><strong id="qiblaBearing">--°</strong> <span id="fromNorthText">kutoka Kaskazini</span></p>
-        <button id="enableCompassBtn" class="btn-secondary-outline" type="button">
-          <i class="fa-solid fa-compass"></i> <span id="enableCompassText">Washa Sensor ya Simu (Compass)</span>
-        </button>
+        <p class="qibla-deg">
+          <strong id="qiblaBearing">--°</strong>
+          <span id="fromNorthText">kutoka Kaskazini</span>
+          <span class="qibla-sep">•</span>
+          <span id="qiblaDistance">-- km</span>
+        </p>
+
+        <p class="muted-sm" id="compassHint"></p>
+
+        <div class="row-gap qibla-actions">
+          <button id="enableCompassBtn" class="btn-secondary-outline" type="button">
+            <i class="fa-solid fa-compass"></i> <span id="enableCompassText">Washa Sensor ya Simu (Compass)</span>
+          </button>
+          <button id="qiblaGpsBtn" class="btn-primary-sm" type="button" title="GPS">
+            <i class="fa-solid fa-location-crosshairs"></i>
+          </button>
+        </div>
       </div>
     </section>
-
     <!-- 3. TASBIH -->
     <section id="tab-tasbih" class="tab-panel">
       <div class="card center">
@@ -207,18 +227,35 @@
           <i class="fa-solid fa-check"></i> <span id="saveProfileText">Hifadhi Wasifu</span>
         </button>
       </div>
-
-      <div class="card">
+    <div class="card">
         <h3 id="dataTitle">Data ya App</h3>
-        <div class="row-gap">
+        <p class="muted-sm" id="appDataHint">
+          Data huhifadhiwa kwanza kwenye kifaa chako. Unaweza kuhifadhi nakala, kuingiza, au kusawazisha.
+        </p>
+
+        <div class="data-actions">
           <button id="exportDataBtn" class="btn-secondary-outline" type="button">
             <i class="fa-solid fa-file-export"></i> Export JSON
           </button>
+          <button id="importDataBtn" class="btn-secondary-outline" type="button">
+            <i class="fa-solid fa-file-import"></i> <span id="importDataText">Import JSON</span>
+          </button>
+          <button id="syncNowBtn" class="btn-primary-sm" type="button">
+            <i class="fa-solid fa-rotate"></i> <span id="syncNowText">Sync</span>
+          </button>
+        </div>
+
+        <input id="importFileInput" type="file" accept="application/json,.json" hidden />
+
+        <div class="data-danger-row">
           <button id="clearDataBtn" class="btn-danger-soft" type="button">
             <i class="fa-solid fa-trash"></i> <span id="clearDataText">Futa Data</span>
           </button>
         </div>
+
+        <p class="muted-sm" id="syncStatusText">Local storage • Ready</p>
       </div>
+      
     </section>
   </main>
 
