@@ -165,9 +165,9 @@ const installBtn = document.getElementById('installBtn');
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  installBtn.hidden = false;
+  if (installBtn) installBtn.hidden = false;
 });
-installBtn.addEventListener('click', async () => {
+installBtn?.addEventListener('click', async () => {
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
   await deferredPrompt.userChoice;
@@ -185,33 +185,33 @@ function applyLanguage(lang) {
 
   document.documentElement.lang = lang;
   document.documentElement.dir = t.dir;
-  document.getElementById('langCode').textContent = t.code;
-  document.getElementById('salaamLabel').textContent = t.salaam;
-  document.getElementById('dhikrUnit').textContent = t.dhikr;
-  document.getElementById('nextPrayerLabel').textContent = t.nextPrayer;
-  document.getElementById('todayPrayersTitle').textContent = t.todayPrayers;
-  document.getElementById('homeTimesTitle').textContent = t.prayerTimes;
-  document.getElementById('calendarTitle').textContent = t.calendarTitle;
-  document.getElementById('qiblaTitle').textContent = t.qiblaTitle;
-  document.getElementById('fromNorthText').textContent = t.fromNorth;
-  document.getElementById('enableCompassText').textContent = t.enableCompass;
-  document.getElementById('tapText').textContent = t.tapCount;
-  document.getElementById('statPrayersLabel').textContent = t.statPrayers7;
-  document.getElementById('statTasbihLabel').textContent = t.statTasbih7;
-  document.getElementById('weeklyTitle').textContent = t.weeklyTitle;
-  document.getElementById('profileTitle').textContent = t.profileTitle;
-  document.getElementById('nameLabel').textContent = t.nameLabel;
-  document.getElementById('cityLabel').textContent = t.cityLabel;
-  document.getElementById('saveProfileText').textContent = t.saveProfile;
-  document.getElementById('dataTitle').textContent = t.dataTitle;
+  if (document.getElementById('langCode')) document.getElementById('langCode').textContent = t.code;
+  if (document.getElementById('salaamLabel')) document.getElementById('salaamLabel').textContent = t.salaam;
+  if (document.getElementById('dhikrUnit')) document.getElementById('dhikrUnit').textContent = t.dhikr;
+  if (document.getElementById('nextPrayerLabel')) document.getElementById('nextPrayerLabel').textContent = t.nextPrayer;
+  if (document.getElementById('todayPrayersTitle')) document.getElementById('todayPrayersTitle').textContent = t.todayPrayers;
+  if (document.getElementById('homeTimesTitle')) document.getElementById('homeTimesTitle').textContent = t.prayerTimes;
+  if (document.getElementById('calendarTitle')) document.getElementById('calendarTitle').textContent = t.calendarTitle;
+  if (document.getElementById('qiblaTitle')) document.getElementById('qiblaTitle').textContent = t.qiblaTitle;
+  if (document.getElementById('fromNorthText')) document.getElementById('fromNorthText').textContent = t.fromNorth;
+  if (document.getElementById('enableCompassText')) document.getElementById('enableCompassText').textContent = t.enableCompass;
+  if (document.getElementById('tapText')) document.getElementById('tapText').textContent = t.tapCount;
+  if (document.getElementById('statPrayersLabel')) document.getElementById('statPrayersLabel').textContent = t.statPrayers7;
+  if (document.getElementById('statTasbihLabel')) document.getElementById('statTasbihLabel').textContent = t.statTasbih7;
+  if (document.getElementById('weeklyTitle')) document.getElementById('weeklyTitle').textContent = t.weeklyTitle;
+  if (document.getElementById('profileTitle')) document.getElementById('profileTitle').textContent = t.profileTitle;
+  if (document.getElementById('nameLabel')) document.getElementById('nameLabel').textContent = t.nameLabel;
+  if (document.getElementById('cityLabel')) document.getElementById('cityLabel').textContent = t.cityLabel;
+  if (document.getElementById('saveProfileText')) document.getElementById('saveProfileText').textContent = t.saveProfile;
+  if (document.getElementById('dataTitle')) document.getElementById('dataTitle').textContent = t.dataTitle;
   if (document.getElementById('appDataHint')) document.getElementById('appDataHint').textContent = t.appDataHint;
   if (document.getElementById('importDataText')) document.getElementById('importDataText').textContent = t.importJson;
   if (document.getElementById('syncNowText')) document.getElementById('syncNowText').textContent = t.syncNow;
-  document.getElementById('clearDataText').textContent = t.clearData;
-  document.getElementById('installText').textContent = t.install;
-  document.getElementById('notifTitle').textContent = t.notifTitle;
-  document.getElementById('enableNotifBtn').textContent = t.enable;
-  document.getElementById('testNotifBtn').textContent = t.test;
+  if (document.getElementById('clearDataText')) document.getElementById('clearDataText').textContent = t.clearData;
+  if (document.getElementById('installText')) document.getElementById('installText').textContent = t.install;
+  if (document.getElementById('notifTitle')) document.getElementById('notifTitle').textContent = t.notifTitle;
+  if (document.getElementById('enableNotifBtn')) document.getElementById('enableNotifBtn').textContent = t.enable;
+  if (document.getElementById('testNotifBtn')) document.getElementById('testNotifBtn').textContent = t.test;
 
   document.querySelectorAll('[data-nav]').forEach((el) => { el.textContent = t.nav[el.dataset.nav]; });
   document.querySelectorAll('[data-p-label]').forEach((el) => { el.textContent = t.prayers[el.dataset.pLabel]; });
@@ -223,7 +223,7 @@ function applyLanguage(lang) {
   syncService.renderStatus();
 }
 
-document.getElementById('langBtn').addEventListener('click', () => {
+document.getElementById('langBtn')?.addEventListener('click', () => {
   applyLanguage(LANGS[(LANGS.indexOf(currentLang) + 1) % LANGS.length]);
 });
 
@@ -235,27 +235,29 @@ const notifDot = document.getElementById('notifDot');
 function renderNotifStatus() {
   const t = I18N[currentLang];
   const statusEl = document.getElementById('notifStatus');
-  if (!('Notification' in window)) { statusEl.textContent = t.notifOff; notifDot.hidden = true; return; }
-  if (Notification.permission === 'granted') { statusEl.textContent = t.notifEnabled; notifDot.hidden = true; }
-  else if (Notification.permission === 'denied') { statusEl.textContent = t.notifDenied; notifDot.hidden = false; }
-  else { statusEl.textContent = t.notifOff; notifDot.hidden = false; }
+  if (!statusEl) return;
+  if (!('Notification' in window)) { statusEl.textContent = t.notifOff; if (notifDot) notifDot.hidden = true; return; }
+  if (Notification.permission === 'granted') { statusEl.textContent = t.notifEnabled; if (notifDot) notifDot.hidden = true; }
+  else if (Notification.permission === 'denied') { statusEl.textContent = t.notifDenied; if (notifDot) notifDot.hidden = false; }
+  else { statusEl.textContent = t.notifOff; if (notifDot) notifDot.hidden = false; }
 }
 
-notifBtn.addEventListener('click', () => {
+notifBtn?.addEventListener('click', () => {
+  if (!notifPanel) return;
   const isOpen = !notifPanel.hidden;
   notifPanel.hidden = isOpen;
   notifBtn.setAttribute('aria-expanded', String(!isOpen));
 });
-document.getElementById('closeNotifBtn').addEventListener('click', () => {
-  notifPanel.hidden = true;
-  notifBtn.setAttribute('aria-expanded', 'false');
+document.getElementById('closeNotifBtn')?.addEventListener('click', () => {
+  if (notifPanel) notifPanel.hidden = true;
+  notifBtn?.setAttribute('aria-expanded', 'false');
 });
-document.getElementById('enableNotifBtn').addEventListener('click', async () => {
+document.getElementById('enableNotifBtn')?.addEventListener('click', async () => {
   if (!('Notification' in window)) return;
   await Notification.requestPermission();
   renderNotifStatus();
 });
-document.getElementById('testNotifBtn').addEventListener('click', async () => {
+document.getElementById('testNotifBtn')?.addEventListener('click', async () => {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   const reg = await navigator.serviceWorker?.getRegistration();
   const body = I18N[currentLang].testBody;
@@ -266,11 +268,11 @@ document.getElementById('testNotifBtn').addEventListener('click', async () => {
 // Bottom nav
 document.querySelectorAll('.nav-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
-    notifPanel.hidden = true;
+    if (notifPanel) notifPanel.hidden = true;
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
     document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById(btn.dataset.tab).classList.add('active');
+    document.getElementById(btn.dataset.tab)?.classList.add('active');
     if (btn.dataset.tab === 'tab-statistics') renderStatistics();
   });
 });
@@ -309,8 +311,8 @@ if (citySearchInput) {
 }
 
 function applyProfileUI() {
-  document.getElementById('headerName').textContent = profile.name || 'Mwumini';
-  document.getElementById('activeCityBadge').textContent = profile.city || 'Dar es Salaam';
+  if (document.getElementById('headerName')) document.getElementById('headerName').textContent = profile.name || 'Mwumini';
+  if (document.getElementById('activeCityBadge')) document.getElementById('activeCityBadge').textContent = profile.city || 'Dar es Salaam';
   if (profileNameInput) profileNameInput.value = profile.name || 'Mwumini';
   if (citySearchInput) {
     citySearchInput.value = profile.country
@@ -407,8 +409,8 @@ document.getElementById('useGpsBtn')?.addEventListener('click', () => {
   );
 });
 
-document.getElementById('saveProfileBtn').addEventListener('click', () => {
-  profile.name = profileNameInput.value.trim() || 'Mwumini';
+document.getElementById('saveProfileBtn')?.addEventListener('click', () => {
+  profile.name = (profileNameInput?.value || '').trim() || 'Mwumini';
   const typed = (citySearchInput?.value || '').trim();
   if (typed) {
     const [cityPart, countryPart] = typed.split(',').map((s) => s.trim());
@@ -443,10 +445,10 @@ function renderSummary() {
   const totalToday = getDayTasbihTotal(state);
   const currentDhikrCount = Number(state.tasbihByDhikr[state.dhikr] || 0);
 
-  document.getElementById('todayScore').textContent = `${done} / 5 ${I18N[currentLang].prayersOf}`;
-  document.getElementById('tasbihTotalToday').textContent = totalToday;
-  document.getElementById('tasbihNumber').textContent = currentDhikrCount;
-  document.getElementById('activeDhikrLabel').textContent = state.dhikr;
+  if (document.getElementById('todayScore')) document.getElementById('todayScore').textContent = `${done} / 5 ${I18N[currentLang].prayersOf}`;
+  if (document.getElementById('tasbihTotalToday')) document.getElementById('tasbihTotalToday').textContent = totalToday;
+  if (document.getElementById('tasbihNumber')) document.getElementById('tasbihNumber').textContent = currentDhikrCount;
+  if (document.getElementById('activeDhikrLabel')) document.getElementById('activeDhikrLabel').textContent = state.dhikr;
 }
 
 document.querySelectorAll('#prayerChecks input').forEach((input) => {
@@ -507,7 +509,8 @@ function renderCalendarDetail(key) {
 
 function renderCalendar() {
   const t = I18N[currentLang];
-  document.getElementById('calWeekdays').innerHTML = t.weekdays.map((d) => `<span>${d}</span>`).join('');
+  const weekdaysEl = document.getElementById('calWeekdays');
+  if (weekdaysEl) weekdaysEl.innerHTML = t.weekdays.map((d) => `<span>${d}</span>`).join('');
 
   const gregLabel = new Date(calYear, calMonth, 1).toLocaleDateString(t.locale, { month: 'long', year: 'numeric' });
   const gregSub = document.getElementById('calGregorianSub');
@@ -516,7 +519,8 @@ function renderCalendar() {
   const midDate = new Date(calYear, calMonth, 15);
   const hMid = getHijriParts(midDate, currentLang);
   const suffix = currentLang === 'ar' ? 'هـ' : 'AH';
-  document.getElementById('calMonthLabel').textContent = `${hMid.month} ${hMid.year} ${suffix}`;
+  const monthLabelEl = document.getElementById('calMonthLabel');
+  if (monthLabelEl) monthLabelEl.textContent = `${hMid.month} ${hMid.year} ${suffix}`;
 
   const firstDay = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
@@ -543,6 +547,7 @@ function renderCalendar() {
   }
 
   const grid = document.getElementById('calGrid');
+  if (!grid) return;
   grid.innerHTML = cells.join('');
   grid.querySelectorAll('button[data-date]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -554,12 +559,12 @@ function renderCalendar() {
   renderCalendarDetail(selectedDateKey);
 }
 
-document.getElementById('prevMonthBtn').addEventListener('click', () => {
+document.getElementById('prevMonthBtn')?.addEventListener('click', () => {
   calMonth -= 1;
   if (calMonth < 0) { calMonth = 11; calYear -= 1; }
   renderCalendar();
 });
-document.getElementById('nextMonthBtn').addEventListener('click', () => {
+document.getElementById('nextMonthBtn')?.addEventListener('click', () => {
   calMonth += 1;
   if (calMonth > 11) { calMonth = 0; calYear += 1; }
   renderCalendar();
@@ -576,12 +581,12 @@ document.querySelectorAll('.dhikr-chip').forEach((chip) => {
   });
 });
 
-document.getElementById('tapTasbih').addEventListener('click', () => {
+document.getElementById('tapTasbih')?.addEventListener('click', () => {
   state.tasbihByDhikr[state.dhikr] = Number(state.tasbihByDhikr[state.dhikr] || 0) + 1;
   if (navigator.vibrate) navigator.vibrate(20);
   saveState();
 });
-document.getElementById('resetTasbih').addEventListener('click', () => {
+document.getElementById('resetTasbih')?.addEventListener('click', () => {
   state.tasbihByDhikr[state.dhikr] = 0;
   saveState();
 });
@@ -615,8 +620,8 @@ function updateQiblaFromCoords(coords, statusText) {
   currentQiblaBearing = calcQiblaBearing(coords.lat, coords.lon);
   const distKm = Math.round(calcDistanceKm(coords.lat, coords.lon));
 
-  document.getElementById('qiblaBearing').textContent = `${currentQiblaBearing.toFixed(1)}°`;
-  document.getElementById('qiblaStatus').textContent = statusText;
+  if (document.getElementById('qiblaBearing')) document.getElementById('qiblaBearing').textContent = `${currentQiblaBearing.toFixed(1)}°`;
+  if (document.getElementById('qiblaStatus')) document.getElementById('qiblaStatus').textContent = statusText;
   const distEl = document.getElementById('qiblaDistance');
   if (distEl) distEl.textContent = `${distKm.toLocaleString()} km`;
 
@@ -685,9 +690,9 @@ function renderStatistics() {
     totalTasbih += dayTasbih;
     rows.push(`<div class="weekly-row"><span>${keyDate}</span><strong>${pCount}/5 • ${dayTasbih} ${I18N[currentLang].dhikr}</strong></div>`);
   }
-  document.getElementById('statPrayers7').textContent = `${totalPrayers} / 35`;
-  document.getElementById('statTasbih7').textContent = totalTasbih;
-  document.getElementById('weeklyBreakdown').innerHTML = rows.join('');
+  if (document.getElementById('statPrayers7')) document.getElementById('statPrayers7').textContent = `${totalPrayers} / 35`;
+  if (document.getElementById('statTasbih7')) document.getElementById('statTasbih7').textContent = totalTasbih;
+  if (document.getElementById('weeklyBreakdown')) document.getElementById('weeklyBreakdown').innerHTML = rows.join('');
 }
 
 // Backup (Export / Import) & Sync Architecture
@@ -900,120 +905,6 @@ function parsePrayerTimeToDate(rawTime, dayOffset = 0) {
   return target;
 }
 
-function maybeNotifyPrayer(id, raw, targetDate) {
-  if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  const slotKey = `${toLocalDateKey(new Date())}_${id}_${raw}`;
-  const diffSec = Math.floor((targetDate.getTime() - Date.now()) / 1000);
-  if (diffSec === 0 && notifiedPrayerSlot !== slotKey) {
-    notifiedPrayerSlot = slotKey;
-    const title = 'IbadahNote';
-    const body = `${I18N[currentLang].prayers[id]} • ${raw}`;
-    navigator.serviceWorker?.getRegistration().then((reg) => {
-      if (reg?.showNotification) reg.showNotification(title, { body, icon: 'logo.png' });
-      else new Notification(title, { body });
-    }).catch(() => {});
-  }
-}
-
-function updateNextPrayerUI() {
-  if (!latestTimings) return;
-  const now = new Date();
-  const t = I18N[currentLang];
-
-  let next = null;
-  for (const [id, apiKey] of PRAYER_KEYS) {
-    const rawMatch = String(latestTimings[apiKey] || '').match(/(\d{1,2}:\d{2})/);
-    const raw = rawMatch ? rawMatch[1].padStart(5, '0') : '';
-    const target = parsePrayerTimeToDate(raw, 0);
-    if (!target) continue;
-    if (target > now) {
-      next = { id, raw, target, tomorrow: false };
-      break;
-    }
-  }
-
-  if (!next) {
-    const rawMatch = String(latestTimings.Fajr || '05:00').match(/(\d{1,2}:\d{2})/);
-    const raw = rawMatch ? rawMatch[1].padStart(5, '0') : '05:00';
-    const target = parsePrayerTimeToDate(raw, 1);
-    if (!target) return;
-    next = { id: 'fajr', raw, target, tomorrow: true };
-  }
-
-  const diffMs = Math.max(0, next.target.getTime() - now.getTime());
-  const totalSec = Math.floor(diffMs / 1000);
-  const h = Math.floor(totalSec / 3600);
-  const m = Math.floor((totalSec % 3600) / 60);
-  const s = totalSec % 60;
-
-  const pad = (n) => String(n).padStart(2, '0');
-  document.getElementById('nextPrayerName').textContent = t.prayers[next.id];
-  document.getElementById('nextPrayerTime').textContent = next.raw;
-  document.getElementById('nextPrayerCountdown').textContent =
-    `${t.countdownPrefix} ${pad(h)}h ${pad(m)}m ${pad(s)}s${next.tomorrow ? ` (${t.tomorrow})` : ''}`;
-
-  maybeNotifyPrayer(next.id, next.raw, next.target);
-}
-
-async function loadTimesByCoords(lat, lon, labelText = '') {
-  const cacheKey = `ibadahnote_times_coords_${lat.toFixed(2)}_${lon.toFixed(2)}`;
-  const cached = safeGetStorage(cacheKey);
-  if (cached) applyTimes(JSON.parse(cached));
-  try {
-    const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=3`);
-    const data = await res.json();
-    if (data.code === 200) {
-      safeSetStorage(cacheKey, JSON.stringify(data.data));
-      applyTimes(data.data);
-      updateQiblaFromCoords({ lat, lon }, labelText || `${lat.toFixed(2)}, ${lon.toFixed(2)}`);
-    }
-  } catch (_) {}
-}
-
-async function loadTimes(city, country = '') {
-  const preset = WORLD_PRESETS.find((c) => c.name.toLowerCase() === String(city || '').toLowerCase());
-  const resolvedCountry = (country || preset?.country || 'Tanzania').trim();
-
-  if ((typeof profile.lat !== 'number' || typeof profile.lon !== 'number') && preset) {
-    profile.lat = preset.lat;
-    profile.lon = preset.lon;
-    profile.country = resolvedCountry;
-    safeSetStorage(PROFILE_KEY, JSON.stringify(profile));
-  }
-
-  const cacheKey = `ibadahnote_times_${city}_${resolvedCountry}`;
-  const cached = safeGetStorage(cacheKey);
-  if (cached) applyTimes(JSON.parse(cached));
-
-  try {
-    const query = `city=${encodeURIComponent(city)}&country=${encodeURIComponent(resolvedCountry)}&method=3`;
-    const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?${query}`);
-    const data = await res.json();
-    if (data.code === 200) {
-      safeSetStorage(cacheKey, JSON.stringify(data.data));
-      applyTimes(data.data);
-    }
-  } catch (_) {}
-}
-
-function applyTimes(data) {
-  latestTimings = data.timings;
-  ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach((p) => {
-    const el = document.getElementById(`t-${p}`);
-    if (el) el.textContent = data.timings[p];
-  });
-  updateNextPrayerUI();
-}
-
-applyProfileUI();
-applyLanguage(currentLang);
-if (typeof profile.lat === 'number' && typeof profile.lon === 'number') {
-  loadTimesByCoords(profile.lat, profile.lon, profile.city);
-} else {
-  loadTimes(profile.city, profile.country || 'Tanzania');
-}
-clearInterval(window.__ibadahNextTimer);
-window.__ibadahNextTimer = setInterval(updateNextPrayerUI, 1000);
 const NOTIFIED_PRAYERS_KEY = 'ibadahnote_notified_prayers_v1';
 
 function getNotifiedMap() {
@@ -1068,10 +959,215 @@ function checkDuePrayerNotifications() {
 
     const diffSec = Math.floor((now.getTime() - target.getTime()) / 1000);
     const slotKey = `${toLocalDateKey(now)}_${id}_${raw}`;
-    // Tuma ndani ya dakika 5 za mwanzo wa sala (hata kama app ilikuwa background)
     if (diffSec >= 0 && diffSec <= 300 && !notified[slotKey]) {
       markPrayerNotified(slotKey);
+      notifiedPrayerSlot = slotKey;
       sendPrayerNotification(id, raw);
     }
   }
 }
+
+function maybeNotifyPrayer(id, raw, targetDate) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const slotKey = `${toLocalDateKey(new Date())}_${id}_${raw}`;
+  const diffSec = Math.floor((targetDate.getTime() - Date.now()) / 1000);
+  if (diffSec === 0 && notifiedPrayerSlot !== slotKey) {
+    notifiedPrayerSlot = slotKey;
+    markPrayerNotified(slotKey);
+    sendPrayerNotification(id, raw);
+  }
+}
+
+function updateNextPrayerUI() {
+  if (!latestTimings) return;
+  const now = new Date();
+  const t = I18N[currentLang];
+
+  let next = null;
+  for (const [id, apiKey] of PRAYER_KEYS) {
+    const rawMatch = String(latestTimings[apiKey] || '').match(/(\d{1,2}:\d{2})/);
+    const raw = rawMatch ? rawMatch[1].padStart(5, '0') : '';
+    const target = parsePrayerTimeToDate(raw, 0);
+    if (!target) continue;
+    if (target > now) {
+      next = { id, raw, target, tomorrow: false };
+      break;
+    }
+  }
+
+  if (!next) {
+    const rawMatch = String(latestTimings.Fajr || '05:00').match(/(\d{1,2}:\d{2})/);
+    const raw = rawMatch ? rawMatch[1].padStart(5, '0') : '05:00';
+    const target = parsePrayerTimeToDate(raw, 1);
+    if (!target) return;
+    next = { id: 'fajr', raw, target, tomorrow: true };
+  }
+
+  const diffMs = Math.max(0, next.target.getTime() - now.getTime());
+  const totalSec = Math.floor(diffMs / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+
+  const pad = (n) => String(n).padStart(2, '0');
+  if (document.getElementById('nextPrayerName')) document.getElementById('nextPrayerName').textContent = t.prayers[next.id];
+  if (document.getElementById('nextPrayerTime')) document.getElementById('nextPrayerTime').textContent = next.raw;
+  if (document.getElementById('nextPrayerCountdown')) {
+    document.getElementById('nextPrayerCountdown').textContent =
+      `${t.countdownPrefix} ${pad(h)}h ${pad(m)}m ${pad(s)}s${next.tomorrow ? ` (${t.tomorrow})` : ''}`;
+  }
+
+  maybeNotifyPrayer(next.id, next.raw, next.target);
+  checkDuePrayerNotifications();
+}
+
+async function loadTimesByCoords(lat, lon, labelText = '') {
+  const cacheKey = `ibadahnote_times_coords_${lat.toFixed(2)}_${lon.toFixed(2)}`;
+  const cached = safeGetStorage(cacheKey);
+  if (cached) applyTimes(JSON.parse(cached));
+  try {
+    const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=3`);
+    const data = await res.json();
+    if (data.code === 200) {
+      safeSetStorage(cacheKey, JSON.stringify(data.data));
+      applyTimes(data.data);
+      updateQiblaFromCoords({ lat, lon }, labelText || `${lat.toFixed(2)}, ${lon.toFixed(2)}`);
+    }
+  } catch (_) {}
+}
+
+async function loadTimes(city, country = '') {
+  const preset = WORLD_PRESETS.find((c) => c.name.toLowerCase() === String(city || '').toLowerCase());
+  const resolvedCountry = (country || preset?.country || 'Tanzania').trim();
+
+  if ((typeof profile.lat !== 'number' || typeof profile.lon !== 'number') && preset) {
+    profile.lat = preset.lat;
+    profile.lon = preset.lon;
+    profile.country = resolvedCountry;
+    safeSetStorage(PROFILE_KEY, JSON.stringify(profile));
+  }
+
+  const cacheKey = `ibadahnote_times_${city}_${resolvedCountry}`;
+  const cached = safeGetStorage(cacheKey);
+  if (cached) applyTimes(JSON.parse(cached));
+
+  try {
+    const query = `city=${encodeURIComponent(city)}&country=${encodeURIComponent(resolvedCountry)}&method=3`;
+    const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?${query}`);
+    const data = await res.json();
+    if (data.code === 200) {
+      safeSetStorage(cacheKey, JSON.stringify(data.data));
+      applyTimes(data.data);
+    }
+  } catch (_) {}
+}
+
+function applyTimes(data) {
+  latestTimings = data.timings;
+  ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach((p) => {
+    const el = document.getElementById(`t-${p}`);
+    if (el) el.textContent = data.timings[p];
+  });
+  updateNextPrayerUI();
+}
+
+const BootProgress = (() => {
+  let value = 0;
+  let finished = false;
+  let finishScheduled = false;
+  let stepTimers = [];
+  const HOLD_AT_FULL_MS = 3000; // Igande/ikae ikiwa imejaa kwa sekunde 3
+
+  function set(next) {
+    if (finished) return;
+    value = Math.max(value, Math.min(100, next));
+    const fill = document.getElementById('boot-loader-fill');
+    const bar = fill?.parentElement;
+    if (fill) fill.style.width = `${value}%`;
+    if (bar) bar.setAttribute('aria-valuenow', String(Math.round(value)));
+  }
+
+  function runSteps(steps = [
+    [12, 220],
+    [28, 480],
+    [46, 760],
+    [64, 1050],
+    [82, 1350],
+    [92, 1650]
+  ]) {
+    if (finished || finishScheduled) return;
+    stepTimers.forEach((id) => clearTimeout(id));
+    stepTimers = steps.map(([pct, delay]) =>
+      setTimeout(() => {
+        if (!finished && !finishScheduled) set(pct);
+      }, delay)
+    );
+  }
+
+  function finish() {
+    if (finished || finishScheduled) return;
+    finishScheduled = true;
+    stepTimers.forEach((id) => clearTimeout(id));
+    stepTimers = [];
+
+    set(100);
+    const fill = document.getElementById('boot-loader-fill');
+    if (fill) fill.style.width = '100%';
+
+    const loader = document.getElementById('boot-loader');
+    if (!loader) {
+      finished = true;
+      return;
+    }
+
+    setTimeout(() => {
+      loader.classList.add('is-done');
+      finished = true;
+    }, HOLD_AT_FULL_MS);
+  }
+
+  return { set, runSteps, finish };
+})();
+
+function startPrayerNotificationLoop() {
+  clearInterval(window.__ibadahNextTimer);
+  window.__ibadahNextTimer = setInterval(updateNextPrayerUI, 1000);
+}
+
+async function bootstrapApp() {
+  BootProgress.runSteps();
+
+  try {
+    BootProgress.set(15);
+    const rawState = JSON.parse(safeGetStorage(STORAGE_KEY));
+    const initialState = normalizeDayState(rawState);
+
+    if (typeof applyDocumentDirectionAndTheme === 'function') {
+      applyDocumentDirectionAndTheme(initialState);
+    }
+
+    await new Promise((r) => setTimeout(r, 400));
+    BootProgress.set(45);
+    applyProfileUI();
+    applyLanguage(currentLang);
+
+    await new Promise((r) => setTimeout(r, 500));
+    BootProgress.set(75);
+    if (typeof registerServiceWorkerSafe === 'function') registerServiceWorkerSafe();
+    checkDuePrayerNotifications();
+    startPrayerNotificationLoop();
+
+    if (typeof profile.lat === 'number' && typeof profile.lon === 'number') {
+      loadTimesByCoords(profile.lat, profile.lon, profile.city).catch(() => {});
+    } else {
+      loadTimes(profile.city, profile.country || 'Tanzania').catch(() => {});
+    }
+  } finally {
+    BootProgress.finish();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  bootstrapApp();
+  setTimeout(() => BootProgress.finish(), 10000);
+});
