@@ -24,6 +24,7 @@ body {
   font-family: 'Poppins', sans-serif;
   background: var(--bg);
   color: var(--text);
+  padding-top: calc(64px + env(safe-area-inset-top));
   padding-bottom: 92px;
 }
 
@@ -33,8 +34,11 @@ html[dir="rtl"] body {
 
 /* Header */
 .app-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
   z-index: 20;
   background: linear-gradient(135deg, var(--emerald-dark), var(--emerald));
   color: #fff;
@@ -121,7 +125,7 @@ html[dir="rtl"] body {
 /* Notification Panel */
 .notif-panel {
   position: fixed;
-  top: 68px;
+  top: calc(68px + env(safe-area-inset-top));
   inset-inline-end: 14px;
   width: min(320px, calc(100vw - 28px));
   background: var(--card);
@@ -852,6 +856,7 @@ html[dir="rtl"] .next-prayer-card {
 /* Tablet & Desktop */
 @media (min-width: 768px) {
   body {
+    padding-top: 72px;
     padding-bottom: 104px;
   }
 
