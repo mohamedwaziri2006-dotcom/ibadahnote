@@ -14,14 +14,15 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-    <div id="boot-loader" class="boot-loader" aria-hidden="true">
-  <div class="boot-loader__card">
-    <img src="./ibadahnote-icon.png" alt="IbadahNote" class="boot-loader__logo" />
-    <div class="boot-loader__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <div id="boot-loader-fill" class="boot-loader__fill"></div>
+  <div id="boot-loader" class="boot-loader" aria-hidden="true">
+    <div class="boot-loader__card">
+      <img src="./ibadahnote-icon.png" alt="IbadahNote" class="boot-loader__logo" />
+      <div class="boot-loader__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="boot-loader-fill" class="boot-loader__fill"></div>
+      </div>
     </div>
   </div>
-</div>
+
   <header class="app-header">
     <a href="#tab-home" class="brand-logo-link" aria-label="IbadahNote">
       <img src="ibadahnote-icon.png" alt="IbadahNote Logo" class="header-logo" />
@@ -132,7 +133,7 @@
       </div>
     </section>
 
-<!-- 2. QIBLA -->
+    <!-- 2. QIBLA -->
     <section id="tab-qibla" class="tab-panel">
       <div class="card center">
         <h3 id="qiblaTitle">Mwelekeo wa Qibla</h3>
@@ -171,6 +172,7 @@
         </div>
       </div>
     </section>
+
     <!-- 3. TASBIH -->
     <section id="tab-tasbih" class="tab-panel">
       <div class="card center">
@@ -180,12 +182,18 @@
           <button class="dhikr-chip" type="button" data-dhikr="Allahu Akbar">Allahu Akbar</button>
           <button class="dhikr-chip" type="button" data-dhikr="Astaghfirullah">Astaghfirullah</button>
         </div>
+
+        <div class="custom-dhikr-row">
+          <input type="text" id="customDhikrInput" placeholder="Dhikr nyingine (mf. La ilaha illallah)" />
+          <button type="button" id="addCustomDhikrBtn" class="btn-primary-sm">+ Ongeza</button>
+        </div>
+
         <h2 id="activeDhikrLabel">SubhanAllah</h2>
         <button id="tapTasbih" class="tasbih-ring" type="button">
           <span id="tasbihNumber">0</span>
           <small id="tapText">Gusa Kuhesabu</small>
         </button>
-        <button id="resetTasbih" class="btn-danger-soft" type="button">Reset</button>
+        <button id="resetTasbih" class="btn-danger-soft" type="button">Anza Upya</button>
       </div>
     </section>
 
@@ -235,7 +243,8 @@
           <i class="fa-solid fa-check"></i> <span id="saveProfileText">Hifadhi Wasifu</span>
         </button>
       </div>
-    <div class="card">
+
+      <div class="card">
         <h3 id="dataTitle">Data ya App</h3>
         <p class="muted-sm" id="appDataHint">
           Data huhifadhiwa kwanza kwenye kifaa chako. Unaweza kuhifadhi nakala, kuingiza, au kusawazisha.
@@ -243,7 +252,7 @@
 
         <div class="data-actions">
           <button id="exportDataBtn" class="btn-secondary-outline" type="button">
-            <i class="fa-solid fa-file-export"></i> Export JSON
+            <i class="fa-solid fa-file-export"></i> <span id="exportDataText">Export JSON</span>
           </button>
           <button id="importDataBtn" class="btn-secondary-outline" type="button">
             <i class="fa-solid fa-file-import"></i> <span id="importDataText">Import JSON</span>
@@ -263,7 +272,6 @@
 
         <p class="muted-sm" id="syncStatusText">Local storage • Ready</p>
       </div>
-      
     </section>
   </main>
 

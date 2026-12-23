@@ -1,10 +1,16 @@
-const NOW = new Date();
+function getNow() {
+  return new Date();
+}
 
 function toLocalDateKey(dateObj) {
   const y = dateObj.getFullYear();
   const m = String(dateObj.getMonth() + 1).padStart(2, '0');
   const d = String(dateObj.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+function getCurrentDateKey() {
+  return toLocalDateKey(getNow());
 }
 
 function toArabicDigits(value) {
@@ -26,14 +32,49 @@ function safeSetStorage(key, value) {
   } catch (_) {}
 }
 
-const TODAY = toLocalDateKey(NOW);
-const STORAGE_KEY = `ibadahnote_${TODAY}`;
+let NOW = getNow();
+let TODAY = getCurrentDateKey();
+let STORAGE_KEY = `ibadahnote_${TODAY}`;
 const PROFILE_KEY = 'ibadahnote_profile_v1';
 const LANG_KEY = 'ibadahnote_lang_v1';
 const SYNC_META_KEY = 'ibadahnote_sync_meta_v1';
+const CUSTOM_DHIKR_KEY = 'ibadahnote_custom_dhikr_v1';
 
 const LANGS = ['sw', 'en', 'ar'];
-const DHIKR_LIST = ['SubhanAllah', 'Alhamdulillah', 'Allahu Akbar', 'Astaghfirullah'];
+const DHIKR_ITEMS = [
+  { id: 'subhanallah', labels: { sw: 'SubhanAllah', en: 'SubhanAllah', ar: 'سبحان الله' } },
+  { id: 'alhamdulillah', labels: { sw: 'Alhamdulillah', en: 'Alhamdulillah', ar: 'الحمد لله' } },
+  { id: 'allahu_akbar', labels: { sw: 'Allahu Akbar', en: 'Allahu Akbar', ar: 'الله أكبر' } },
+  { id: 'astaghfirullah', labels: { sw: 'Astaghfirullah', en: 'Astaghfirullah', ar: 'أستغفر الله' } }
+];
+const DEFAULT_DHIKR_IDS = DHIKR_ITEMS.map((d) => d.id);
+const DHIKR_LIST = DHIKR_ITEMS.map((d) => d.labels.en);
+
+function resolveDhikrId(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return 'subhanallah';
+  const lower = raw.toLowerCase();
+
+  const direct = DHIKR_ITEMS.find((d) => d.id === lower);
+  if (direct) return direct.id;
+
+  const byLabel = DHIKR_ITEMS.find(
+    (d) =>
+      d.labels.en.toLowerCase() === lower ||
+      d.labels.sw.toLowerCase() === lower ||
+      d.labels.ar === raw
+  );
+  if (byLabel) return byLabel.id;
+
+  return raw;
+}
+
+function getDhikrLabel(idOrName, lang = currentLang) {
+  const resolvedId = resolveDhikrId(idOrName);
+  const found = DHIKR_ITEMS.find((d) => d.id === resolvedId);
+  if (!found) return String(idOrName || '');
+  return found.labels[lang] || found.labels.en;
+}
 
 const I18N = {
   sw: {
@@ -43,15 +84,22 @@ const I18N = {
     calendarTitle: 'Kalenda ya Kiislamu',
     weekdays: ['J3', 'J4', 'J5', 'Al', 'Ij', 'Jm', 'Jp'],
     qiblaTitle: 'Mwelekeo wa Qibla', fromNorth: 'kutoka Kaskazini', enableCompass: 'Washa Sensor ya Simu (Compass)',
-    tapCount: 'Gusa Kuhesabu', statPrayers7: 'Jumla ya Sala (Siku 7)', statTasbih7: 'Jumla ya Dhikr (Siku 7)',
+    compassActive: 'Sensor ya compass inafanya kazi.', compassUnavailable: 'Sensor haipatikani kwenye kifaa hiki.',
+    tapCount: 'Gusa Kuhesabu', resetTasbih: 'Anza Upya',
+    addDhikrPlaceholder: 'Dhikr nyingine (mf. La ilaha illallah)', addDhikrBtn: '+ Ongeza', dhikrExists: 'Dhikr hii tayari ipo.',
+    statPrayers7: 'Jumla ya Sala (Siku 7)', statTasbih7: 'Jumla ya Dhikr (Siku 7)',
     weeklyTitle: 'Muhtasari wa Siku 7', profileTitle: 'Wasifu & Mipangilio', nameLabel: 'Jina Lako',
     cityLabel: 'Mji wa Nyakati za Sala & Qibla', saveProfile: 'Hifadhi Wasifu', dataTitle: 'Data ya App',
     appDataHint: 'Data huhifadhiwa kwanza kwenye kifaa chako. Unaweza kuhifadhi nakala, kuingiza, au kusawazisha.',
-    importJson: 'Import JSON', syncNow: 'Sync',
-    clearData: 'Futa Data', install: 'Install', notifTitle: 'Vikumbusho vya Sala',
-    notifOff: 'Hali haijawashwa.', notifDenied: 'Ruhusa ilikataliwa kwenye browser.',
+    exportJson: 'Export JSON', importJson: 'Import JSON', syncNow: 'Sync',
+    clearData: 'Futa Data', resetConfirm: 'Unataka kufuta data zote za IbadahNote?', install: 'Install',
+    notifTitle: 'Vikumbusho vya Sala', notifOff: 'Hali haijawashwa.', notifDenied: 'Ruhusa ilikataliwa kwenye browser.',
     notifEnabled: 'Vikumbusho vimewashwa.', enable: 'Washa', test: 'Jaribu',
     testBody: 'Ukumbusho wa majaribio kutoka IbadahNote.',
+    syncLocal: 'Hifadhi ya ndani', syncCloud: 'Cloud sync', syncReady: 'Tayari', syncOffline: 'Offline',
+    syncing: 'Inasawazisha...', lastSync: 'Mara ya mwisho', syncFailed: 'Imeshindwa • Imehifadhiwa ndani',
+    offlineActive: 'Offline • Hifadhi ya ndani inatumika',
+    exportedDays: 'Imepakua siku', importedDays: 'Imeingiza na kuunganisha siku', importFailed: 'Imeshindwa • Faili ya JSON si sahihi.',
     nav: { home: 'Home', qibla: 'Qibla', tasbih: 'Tasbih', statistics: 'Statistics', profile: 'Profile' },
     prayers: { fajr: 'Alfajiri', dhuhr: 'Adhuhuri', asr: 'Alasiri', maghrib: 'Magharibi', isha: 'Isha' }
   },
@@ -62,15 +110,22 @@ const I18N = {
     calendarTitle: 'Islamic Calendar',
     weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     qiblaTitle: 'Qibla Direction', fromNorth: 'from North', enableCompass: 'Enable Phone Compass',
-    tapCount: 'Tap to Count', statPrayers7: 'Total Prayers (7 Days)', statTasbih7: 'Total Dhikr (7 Days)',
+    compassActive: 'Compass sensor active.', compassUnavailable: 'Sensor unavailable on this device.',
+    tapCount: 'Tap to Count', resetTasbih: 'Reset',
+    addDhikrPlaceholder: 'Custom dhikr (e.g. La ilaha illallah)', addDhikrBtn: '+ Add', dhikrExists: 'This dhikr already exists.',
+    statPrayers7: 'Total Prayers (7 Days)', statTasbih7: 'Total Dhikr (7 Days)',
     weeklyTitle: '7-Day Summary', profileTitle: 'Profile & Settings', nameLabel: 'Your Name',
     cityLabel: 'City for Prayer Times & Qibla', saveProfile: 'Save Profile', dataTitle: 'App Data',
     appDataHint: 'Data is saved locally first. You can export a backup, import one, or sync.',
-    importJson: 'Import JSON', syncNow: 'Sync',
-    clearData: 'Clear Data', install: 'Install', notifTitle: 'Prayer Reminders',
-    notifOff: 'Notifications are off.', notifDenied: 'Permission blocked in browser.',
+    exportJson: 'Export JSON', importJson: 'Import JSON', syncNow: 'Sync',
+    clearData: 'Clear Data', resetConfirm: 'Reset IbadahNote data?', install: 'Install',
+    notifTitle: 'Prayer Reminders', notifOff: 'Notifications are off.', notifDenied: 'Permission blocked in browser.',
     notifEnabled: 'Notifications enabled.', enable: 'Enable', test: 'Test',
     testBody: 'Test reminder from IbadahNote.',
+    syncLocal: 'Local storage', syncCloud: 'Cloud sync', syncReady: 'Ready', syncOffline: 'Offline',
+    syncing: 'Syncing...', lastSync: 'Last sync', syncFailed: 'Sync failed • Saved locally',
+    offlineActive: 'Offline • Local storage active',
+    exportedDays: 'Exported day(s)', importedDays: 'Imported & merged day(s)', importFailed: 'Import failed • Invalid JSON file.',
     nav: { home: 'Home', qibla: 'Qibla', tasbih: 'Tasbih', statistics: 'Statistics', profile: 'Profile' },
     prayers: { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' }
   },
@@ -81,15 +136,22 @@ const I18N = {
     calendarTitle: 'التقويم الهجري',
     weekdays: ['إث', 'ثل', 'أر', 'خم', 'جم', 'سب', 'أح'],
     qiblaTitle: 'اتجاه القبلة', fromNorth: 'من الشمال', enableCompass: 'تفعيل البوصلة',
-    tapCount: 'اضغط للعد', statPrayers7: 'مجموع الصلوات (7 أيام)', statTasbih7: 'مجموع الأذكار (7 أيام)',
+    compassActive: 'مستشعر البوصلة نشط.', compassUnavailable: 'المستشعر غير متوفر على هذا الجهاز.',
+    tapCount: 'اضغط للعد', resetTasbih: 'إعادة ضبط',
+    addDhikrPlaceholder: 'ذكر مخصص (مثلاً لا إله إلا الله)', addDhikrBtn: '+ إضافة', dhikrExists: 'هذا الذكر موجود بالفعل.',
+    statPrayers7: 'مجموع الصلوات (7 أيام)', statTasbih7: 'مجموع الأذكار (7 أيام)',
     weeklyTitle: 'ملخص 7 أيام', profileTitle: 'الملف الشخصي والإعدادات', nameLabel: 'اسمك',
     cityLabel: 'المدينة لمواقيت الصلاة والقبلة', saveProfile: 'حفظ الملف', dataTitle: 'بيانات التطبيق',
     appDataHint: 'يتم حفظ البيانات محلياً أولاً. يمكنك تصدير نسخة احتياطية أو استيرادها أو مزامنتها.',
-    importJson: 'استيراد JSON', syncNow: 'مزامنة',
-    clearData: 'حذف البيانات', install: 'تثبيت', notifTitle: 'تذكيرات الصلاة',
-    notifOff: 'التنبيهات متوقفة.', notifDenied: 'تم رفض الإذن من المتصفح.',
+    exportJson: 'تصدير JSON', importJson: 'استيراد JSON', syncNow: 'مزامنة',
+    clearData: 'حذف البيانات', resetConfirm: 'هل تريد إعادة تعيين بيانات IbadahNote؟', install: 'تثبيت',
+    notifTitle: 'تذكيرات الصلاة', notifOff: 'التنبيهات متوقفة.', notifDenied: 'تم رفض الإذن من المتصفح.',
     notifEnabled: 'التنبيهات مفعلة.', enable: 'تفعيل', test: 'تجربة',
     testBody: 'تذكير تجريبي من IbadahNote.',
+    syncLocal: 'التخزين المحلي', syncCloud: 'مزامنة سحابية', syncReady: 'جاهز', syncOffline: 'غير متصل',
+    syncing: 'جارٍ المزامنة...', lastSync: 'آخر مزامنة', syncFailed: 'فشلت المزامنة • محفوظ محلياً',
+    offlineActive: 'غير متصل • التخزين المحلي نشط',
+    exportedDays: 'تم تصدير الأيام', importedDays: 'تم استيراد ودمج الأيام', importFailed: 'فشل الاستيراد • ملف JSON غير صالح.',
     nav: { home: 'الرئيسية', qibla: 'القبلة', tasbih: 'التسبيح', statistics: 'الإحصاء', profile: 'الحساب' },
     prayers: { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' }
   }
@@ -122,6 +184,51 @@ const WORLD_PRESETS = [
 
 const KAABA = { lat: 21.4225, lon: 39.8262 };
 
+function getCustomDhikrList() {
+  try {
+    const parsed = JSON.parse(safeGetStorage(CUSTOM_DHIKR_KEY));
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set();
+    return parsed
+      .map((s) => String(s || '').trim())
+      .filter((name) => {
+        if (!name) return false;
+        const resolved = resolveDhikrId(name);
+        if (DEFAULT_DHIKR_IDS.includes(resolved)) return false;
+        const key = name.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveCustomDhikrList(list) {
+  const seen = new Set();
+  const unique = list
+    .map((s) => String(s || '').trim())
+    .filter((name) => {
+      if (!name) return false;
+      const resolved = resolveDhikrId(name);
+      if (DEFAULT_DHIKR_IDS.includes(resolved)) return false;
+      const key = name.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  safeSetStorage(CUSTOM_DHIKR_KEY, JSON.stringify(unique));
+}
+
+function getAllDhikrIds() {
+  return [...DEFAULT_DHIKR_IDS, ...getCustomDhikrList()];
+}
+
+function getAllDhikrList() {
+  return getAllDhikrIds();
+}
+
 function normalizeDayState(rawState) {
   const base = rawState && typeof rawState === 'object' ? rawState : {};
   const prayers = {
@@ -131,18 +238,26 @@ function normalizeDayState(rawState) {
     maghrib: Boolean(base.prayers?.maghrib),
     isha: Boolean(base.prayers?.isha)
   };
-  const dhikr = DHIKR_LIST.includes(base.dhikr) ? base.dhikr : 'SubhanAllah';
 
-  const tasbihByDhikr = {
-    SubhanAllah: 0,
-    Alhamdulillah: 0,
-    'Allahu Akbar': 0,
-    Astaghfirullah: 0
-  };
+  const customDhikr = getCustomDhikrList();
+  const allIds = [...DEFAULT_DHIKR_IDS, ...customDhikr];
+
+  const resolvedActive = resolveDhikrId(base.dhikr);
+  const dhikr = allIds.includes(resolvedActive) ? resolvedActive : 'subhanallah';
+
+  const tasbihByDhikr = {};
+  DEFAULT_DHIKR_IDS.forEach((id) => {
+    tasbihByDhikr[id] = 0;
+  });
+  customDhikr.forEach((name) => {
+    tasbihByDhikr[name] = 0;
+  });
 
   if (base.tasbihByDhikr && typeof base.tasbihByDhikr === 'object') {
-    DHIKR_LIST.forEach((name) => {
-      tasbihByDhikr[name] = Math.max(0, Number(base.tasbihByDhikr[name] || 0));
+    Object.entries(base.tasbihByDhikr).forEach(([key, count]) => {
+      const targetId = resolveDhikrId(key);
+      const val = Math.max(0, Number(count || 0));
+      tasbihByDhikr[targetId] = Math.max(Number(tasbihByDhikr[targetId] || 0), val);
     });
   } else if (Number(base.tasbih || 0) > 0) {
     tasbihByDhikr[dhikr] = Math.max(0, Number(base.tasbih || 0));
@@ -196,6 +311,13 @@ function applyLanguage(lang) {
   if (document.getElementById('fromNorthText')) document.getElementById('fromNorthText').textContent = t.fromNorth;
   if (document.getElementById('enableCompassText')) document.getElementById('enableCompassText').textContent = t.enableCompass;
   if (document.getElementById('tapText')) document.getElementById('tapText').textContent = t.tapCount;
+  if (document.getElementById('resetTasbih')) document.getElementById('resetTasbih').textContent = t.resetTasbih;
+
+  const customInput = document.getElementById('customDhikrInput');
+  const addCustomBtn = document.getElementById('addCustomDhikrBtn');
+  if (customInput) customInput.placeholder = t.addDhikrPlaceholder;
+  if (addCustomBtn) addCustomBtn.textContent = t.addDhikrBtn;
+
   if (document.getElementById('statPrayersLabel')) document.getElementById('statPrayersLabel').textContent = t.statPrayers7;
   if (document.getElementById('statTasbihLabel')) document.getElementById('statTasbihLabel').textContent = t.statTasbih7;
   if (document.getElementById('weeklyTitle')) document.getElementById('weeklyTitle').textContent = t.weeklyTitle;
@@ -205,6 +327,7 @@ function applyLanguage(lang) {
   if (document.getElementById('saveProfileText')) document.getElementById('saveProfileText').textContent = t.saveProfile;
   if (document.getElementById('dataTitle')) document.getElementById('dataTitle').textContent = t.dataTitle;
   if (document.getElementById('appDataHint')) document.getElementById('appDataHint').textContent = t.appDataHint;
+  if (document.getElementById('exportDataText')) document.getElementById('exportDataText').textContent = t.exportJson;
   if (document.getElementById('importDataText')) document.getElementById('importDataText').textContent = t.importJson;
   if (document.getElementById('syncNowText')) document.getElementById('syncNowText').textContent = t.syncNow;
   if (document.getElementById('clearDataText')) document.getElementById('clearDataText').textContent = t.clearData;
@@ -216,6 +339,7 @@ function applyLanguage(lang) {
   document.querySelectorAll('[data-nav]').forEach((el) => { el.textContent = t.nav[el.dataset.nav]; });
   document.querySelectorAll('[data-p-label]').forEach((el) => { el.textContent = t.prayers[el.dataset.pLabel]; });
 
+  renderDhikrChips();
   renderSummary();
   renderNotifStatus();
   updateNextPrayerUI();
@@ -431,10 +555,39 @@ document.getElementById('saveProfileBtn')?.addEventListener('click', () => {
   }
 });
 
-// Daily state
-const state = normalizeDayState(JSON.parse(safeGetStorage(STORAGE_KEY)));
+// Daily state (auto-refreshes when calendar date rolls over)
+let state = normalizeDayState(JSON.parse(safeGetStorage(STORAGE_KEY)));
+
+function syncPrayerCheckboxesToState() {
+  document.querySelectorAll('#prayerChecks input').forEach((input) => {
+    input.checked = Boolean(state.prayers[input.dataset.prayer]);
+  });
+  renderDhikrChips();
+}
+
+function ensureCurrentDayState({ reRender = false } = {}) {
+  const freshNow = getNow();
+  const freshKey = toLocalDateKey(freshNow);
+  NOW = freshNow;
+
+  if (freshKey !== TODAY) {
+    const prevKey = TODAY;
+    TODAY = freshKey;
+    STORAGE_KEY = `ibadahnote_${TODAY}`;
+    state = normalizeDayState(JSON.parse(safeGetStorage(STORAGE_KEY)));
+    if (selectedDateKey === prevKey) selectedDateKey = TODAY;
+    calYear = NOW.getFullYear();
+    calMonth = NOW.getMonth();
+    syncPrayerCheckboxesToState();
+    if (reRender) {
+      renderSummary();
+      renderCalendar();
+    }
+  }
+}
 
 function saveState() {
+  ensureCurrentDayState();
   safeSetStorage(STORAGE_KEY, JSON.stringify(state));
   renderSummary();
   renderCalendar();
@@ -443,18 +596,23 @@ function saveState() {
 function renderSummary() {
   const done = Object.values(state.prayers).filter(Boolean).length;
   const totalToday = getDayTasbihTotal(state);
-  const currentDhikrCount = Number(state.tasbihByDhikr[state.dhikr] || 0);
+  const activeId = resolveDhikrId(state.dhikr);
+  const currentDhikrCount = Number(state.tasbihByDhikr[activeId] || 0);
 
   if (document.getElementById('todayScore')) document.getElementById('todayScore').textContent = `${done} / 5 ${I18N[currentLang].prayersOf}`;
   if (document.getElementById('tasbihTotalToday')) document.getElementById('tasbihTotalToday').textContent = totalToday;
   if (document.getElementById('tasbihNumber')) document.getElementById('tasbihNumber').textContent = currentDhikrCount;
-  if (document.getElementById('activeDhikrLabel')) document.getElementById('activeDhikrLabel').textContent = state.dhikr;
+  if (document.getElementById('activeDhikrLabel')) document.getElementById('activeDhikrLabel').textContent = getDhikrLabel(activeId, currentLang);
 }
 
 document.querySelectorAll('#prayerChecks input').forEach((input) => {
   const key = input.dataset.prayer;
   input.checked = Boolean(state.prayers[key]);
-  input.addEventListener('change', () => { state.prayers[key] = input.checked; saveState(); });
+  input.addEventListener('change', () => {
+    ensureCurrentDayState();
+    state.prayers[key] = input.checked;
+    saveState();
+  });
 });
 
 // Islamic Calendar Card
@@ -508,6 +666,7 @@ function renderCalendarDetail(key) {
 }
 
 function renderCalendar() {
+  ensureCurrentDayState();
   const t = I18N[currentLang];
   const weekdaysEl = document.getElementById('calWeekdays');
   if (weekdaysEl) weekdaysEl.innerHTML = t.weekdays.map((d) => `<span>${d}</span>`).join('');
@@ -570,24 +729,85 @@ document.getElementById('nextMonthBtn')?.addEventListener('click', () => {
   renderCalendar();
 });
 
-// Tasbih
-document.querySelectorAll('.dhikr-chip').forEach((chip) => {
-  if (chip.dataset.dhikr === state.dhikr) chip.classList.add('active');
-  chip.addEventListener('click', () => {
-    document.querySelectorAll('.dhikr-chip').forEach((c) => c.classList.remove('active'));
-    chip.classList.add('active');
-    state.dhikr = chip.dataset.dhikr;
-    saveState();
+// Tasbih + Custom Dhikr
+function renderDhikrChips() {
+  const container = document.querySelector('.dhikr-pills');
+  if (!container) return;
+  const customList = getCustomDhikrList();
+  const allIds = [...DEFAULT_DHIKR_IDS, ...customList];
+
+  const activeId = resolveDhikrId(state.dhikr);
+  if (!allIds.includes(activeId)) state.dhikr = 'subhanallah';
+  else state.dhikr = activeId;
+
+  container.innerHTML = allIds
+    .map((id) => {
+      const active = id === state.dhikr ? ' active' : '';
+      const isCustom = customList.includes(id);
+      const label = getDhikrLabel(id, currentLang);
+      const removeBtn = isCustom
+        ? ` <span class="dhikr-remove" data-remove-dhikr="${encodeURIComponent(id)}" title="Remove">×</span>`
+        : '';
+      return `<button type="button" class="dhikr-chip${active}" data-dhikr="${encodeURIComponent(id)}">${label}${removeBtn}</button>`;
+    })
+    .join('');
+
+  container.querySelectorAll('.dhikr-chip').forEach((chip) => {
+    chip.addEventListener('click', (e) => {
+      const removeTarget = e.target.closest('[data-remove-dhikr]');
+      if (removeTarget) {
+        const nameToRemove = decodeURIComponent(removeTarget.dataset.removeDhikr);
+        saveCustomDhikrList(getCustomDhikrList().filter((n) => n !== nameToRemove));
+        delete state.tasbihByDhikr[nameToRemove];
+        if (state.dhikr === nameToRemove) state.dhikr = 'subhanallah';
+        saveState();
+        renderDhikrChips();
+        return;
+      }
+      ensureCurrentDayState();
+      state.dhikr = decodeURIComponent(chip.dataset.dhikr);
+      saveState();
+      renderDhikrChips();
+    });
   });
+}
+
+document.getElementById('addCustomDhikrBtn')?.addEventListener('click', () => {
+  const input = document.getElementById('customDhikrInput');
+  const name = (input?.value || '').trim();
+  if (!name) return;
+
+  const resolvedId = resolveDhikrId(name);
+  const customList = getCustomDhikrList();
+  const existsInDefault = DEFAULT_DHIKR_IDS.includes(resolvedId);
+  const existsInCustom = customList.some((d) => d.toLowerCase() === name.toLowerCase());
+
+  if (existsInDefault || existsInCustom) {
+    alert(I18N[currentLang].dhikrExists);
+    return;
+  }
+
+  saveCustomDhikrList([...customList, name]);
+  state.dhikr = name;
+  state.tasbihByDhikr[name] = Number(state.tasbihByDhikr[name] || 0);
+  if (input) input.value = '';
+  saveState();
+  renderDhikrChips();
 });
 
 document.getElementById('tapTasbih')?.addEventListener('click', () => {
-  state.tasbihByDhikr[state.dhikr] = Number(state.tasbihByDhikr[state.dhikr] || 0) + 1;
+  ensureCurrentDayState();
+  const activeId = resolveDhikrId(state.dhikr);
+  state.dhikr = activeId;
+  state.tasbihByDhikr[activeId] = Number(state.tasbihByDhikr[activeId] || 0) + 1;
   if (navigator.vibrate) navigator.vibrate(20);
   saveState();
 });
 document.getElementById('resetTasbih')?.addEventListener('click', () => {
-  state.tasbihByDhikr[state.dhikr] = 0;
+  ensureCurrentDayState();
+  const activeId = resolveDhikrId(state.dhikr);
+  state.dhikr = activeId;
+  state.tasbihByDhikr[activeId] = 0;
   saveState();
 });
 
@@ -635,6 +855,7 @@ function setCompassHint(msg) {
 }
 
 document.getElementById('enableCompassBtn')?.addEventListener('click', async () => {
+  const t = I18N[currentLang];
   try {
     if (
       typeof DeviceOrientationEvent !== 'undefined' &&
@@ -642,16 +863,16 @@ document.getElementById('enableCompassBtn')?.addEventListener('click', async () 
     ) {
       const perm = await DeviceOrientationEvent.requestPermission();
       if (perm !== 'granted') {
-        setCompassHint(I18N[currentLang].notifDenied);
+        setCompassHint(t.notifDenied);
         return;
       }
     }
     window.addEventListener('deviceorientationabsolute', handleOrientation, true);
     window.addEventListener('deviceorientation', handleOrientation, true);
     compassActive = true;
-    setCompassHint('Compass sensor active.');
+    setCompassHint(t.compassActive);
   } catch (_) {
-    setCompassHint('Sensor haipatikani kwenye kifaa hiki.');
+    setCompassHint(t.compassUnavailable);
   }
 });
 
@@ -677,6 +898,7 @@ function handleOrientation(e) {
 
 // Statistics
 function renderStatistics() {
+  ensureCurrentDayState();
   let totalPrayers = 0, totalTasbih = 0;
   const rows = [];
   for (let i = 0; i < 7; i++) {
@@ -726,11 +948,18 @@ function mergeDayLogs(localDay, incomingDay) {
   };
 
   const tasbihByDhikr = {};
-  DHIKR_LIST.forEach((name) => {
-    tasbihByDhikr[name] = Math.max(Number(a.tasbihByDhikr[name] || 0), Number(b.tasbihByDhikr[name] || 0));
+  const allKeys = new Set([
+    ...getAllDhikrIds(),
+    ...Object.keys(a.tasbihByDhikr || {}),
+    ...Object.keys(b.tasbihByDhikr || {})
+  ]);
+  allKeys.forEach((name) => {
+    const targetId = resolveDhikrId(name);
+    const val = Math.max(Number(a.tasbihByDhikr[name] || 0), Number(b.tasbihByDhikr[name] || 0));
+    tasbihByDhikr[targetId] = Math.max(Number(tasbihByDhikr[targetId] || 0), val);
   });
 
-  return { prayers, dhikr: b.dhikr || a.dhikr, tasbihByDhikr };
+  return { prayers, dhikr: resolveDhikrId(b.dhikr || a.dhikr), tasbihByDhikr };
 }
 
 function buildBackupPayload() {
@@ -779,12 +1008,7 @@ function applyImportedPayload(payload, { merge = true } = {}) {
       state.prayers = finalDay.prayers;
       state.dhikr = finalDay.dhikr;
       state.tasbihByDhikr = finalDay.tasbihByDhikr;
-      document.querySelectorAll('#prayerChecks input').forEach((input) => {
-        input.checked = Boolean(state.prayers[input.dataset.prayer]);
-      });
-      document.querySelectorAll('.dhikr-chip').forEach((chip) => {
-        chip.classList.toggle('active', chip.dataset.dhikr === state.dhikr);
-      });
+      syncPrayerCheckboxesToState();
     }
   });
 
@@ -816,26 +1040,28 @@ const syncService = {
     const el = document.getElementById('syncStatusText');
     if (!el) return;
     if (customMessage) { el.textContent = customMessage; return; }
+    const t = I18N[currentLang];
     const meta = this.getMeta();
-    const modeLabel = this.provider?.name === 'local' ? 'Local storage' : 'Cloud sync';
+    const modeLabel = this.provider?.name === 'local' ? t.syncLocal : t.syncCloud;
     if (!meta.lastSyncAt) {
-      el.textContent = `${modeLabel} • ${navigator.onLine ? 'Ready' : 'Offline'}`;
+      el.textContent = `${modeLabel} • ${navigator.onLine ? t.syncReady : t.syncOffline}`;
       return;
     }
-    const t = new Date(meta.lastSyncAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    el.textContent = `${modeLabel} • Last sync ${t}`;
+    const timeStr = new Date(meta.lastSyncAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    el.textContent = `${modeLabel} • ${t.lastSync} ${timeStr}`;
   },
   async syncNow() {
     if (this.isSyncing) return;
+    const t = I18N[currentLang];
     this.isSyncing = true;
-    this.renderStatus('Syncing...');
+    this.renderStatus(t.syncing);
     try {
       const remotePayload = await this.provider.pull();
       if (remotePayload) applyImportedPayload(remotePayload, { merge: true });
       await this.provider.push(buildBackupPayload());
       this.setMeta({ lastSyncAt: new Date().toISOString() });
     } catch (_) {
-      this.renderStatus('Sync failed • Saved locally');
+      this.renderStatus(t.syncFailed);
     } finally {
       this.isSyncing = false;
     }
@@ -843,6 +1069,7 @@ const syncService = {
 };
 
 document.getElementById('exportDataBtn')?.addEventListener('click', () => {
+  const t = I18N[currentLang];
   const payload = buildBackupPayload();
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -851,20 +1078,21 @@ document.getElementById('exportDataBtn')?.addEventListener('click', () => {
   a.download = `ibadahnote-backup-${TODAY}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  syncService.renderStatus(`Exported ${Object.keys(payload.days).length} day(s).`);
+  syncService.renderStatus(`${t.exportedDays}: ${Object.keys(payload.days).length}.`);
 });
 
 const importFileInput = document.getElementById('importFileInput');
 document.getElementById('importDataBtn')?.addEventListener('click', () => importFileInput?.click());
 importFileInput?.addEventListener('change', async (e) => {
+  const t = I18N[currentLang];
   const file = e.target.files?.[0];
   if (!file) return;
   try {
     const parsed = JSON.parse(await file.text());
     const count = applyImportedPayload(parsed, { merge: true });
-    syncService.renderStatus(`Imported ${count} day(s) & merged.`);
+    syncService.renderStatus(`${t.importedDays}: ${count}.`);
   } catch (_) {
-    syncService.renderStatus('Import failed • Invalid JSON file.');
+    syncService.renderStatus(t.importFailed);
   } finally {
     e.target.value = '';
   }
@@ -873,7 +1101,7 @@ importFileInput?.addEventListener('change', async (e) => {
 document.getElementById('syncNowBtn')?.addEventListener('click', () => syncService.syncNow());
 
 document.getElementById('clearDataBtn')?.addEventListener('click', () => {
-  if (!confirm('Reset IbadahNote data?')) return;
+  if (!confirm(I18N[currentLang].resetConfirm)) return;
   try {
     Object.keys(localStorage)
       .filter((k) => k.startsWith('ibadahnote_'))
@@ -883,7 +1111,7 @@ document.getElementById('clearDataBtn')?.addEventListener('click', () => {
 });
 
 window.addEventListener('online', () => syncService.renderStatus());
-window.addEventListener('offline', () => syncService.renderStatus('Offline • Local storage active'));
+window.addEventListener('offline', () => syncService.renderStatus(I18N[currentLang].offlineActive));
 
 // Prayer times + Next Prayer live countdown
 let latestTimings = null;
@@ -979,6 +1207,7 @@ function maybeNotifyPrayer(id, raw, targetDate) {
 }
 
 function updateNextPrayerUI() {
+  ensureCurrentDayState({ reRender: true });
   if (!latestTimings) return;
   const now = new Date();
   const t = I18N[currentLang];
@@ -1021,10 +1250,31 @@ function updateNextPrayerUI() {
   checkDuePrayerNotifications();
 }
 
+function findLatestCachedTimings(prefixes) {
+  try {
+    const matches = Object.keys(localStorage)
+      .filter((key) => prefixes.some((p) => key.startsWith(p)))
+      .sort()
+      .reverse();
+    for (const key of matches) {
+      const parsed = JSON.parse(safeGetStorage(key));
+      if (parsed?.timings) return parsed;
+    }
+  } catch (_) {}
+  return null;
+}
+
 async function loadTimesByCoords(lat, lon, labelText = '') {
-  const cacheKey = `ibadahnote_times_coords_${lat.toFixed(2)}_${lon.toFixed(2)}`;
+  const dayKey = getCurrentDateKey();
+  const coordPrefix = `ibadahnote_times_coords_${lat.toFixed(2)}_${lon.toFixed(2)}_`;
+  const cacheKey = `${coordPrefix}${dayKey}`;
   const cached = safeGetStorage(cacheKey);
-  if (cached) applyTimes(JSON.parse(cached));
+  if (cached) {
+    applyTimes(JSON.parse(cached));
+  } else {
+    const fallback = findLatestCachedTimings([coordPrefix, 'ibadahnote_times_']);
+    if (fallback) applyTimes(fallback);
+  }
   try {
     const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=3`);
     const data = await res.json();
@@ -1047,9 +1297,16 @@ async function loadTimes(city, country = '') {
     safeSetStorage(PROFILE_KEY, JSON.stringify(profile));
   }
 
-  const cacheKey = `ibadahnote_times_${city}_${resolvedCountry}`;
+  const dayKey = getCurrentDateKey();
+  const cityPrefix = `ibadahnote_times_${city}_${resolvedCountry}_`;
+  const cacheKey = `${cityPrefix}${dayKey}`;
   const cached = safeGetStorage(cacheKey);
-  if (cached) applyTimes(JSON.parse(cached));
+  if (cached) {
+    applyTimes(JSON.parse(cached));
+  } else {
+    const fallback = findLatestCachedTimings([cityPrefix, 'ibadahnote_times_coords_']);
+    if (fallback) applyTimes(fallback);
+  }
 
   try {
     const query = `city=${encodeURIComponent(city)}&country=${encodeURIComponent(resolvedCountry)}&method=3`;
@@ -1076,7 +1333,7 @@ const BootProgress = (() => {
   let finished = false;
   let finishScheduled = false;
   let stepTimers = [];
-  const HOLD_AT_FULL_MS = 3000; // Igande/ikae ikiwa imejaa kwa sekunde 3
+  const HOLD_AT_FULL_MS = 3000;
 
   function set(next) {
     if (finished) return;
@@ -1139,6 +1396,7 @@ async function bootstrapApp() {
 
   try {
     BootProgress.set(15);
+    ensureCurrentDayState();
     const rawState = JSON.parse(safeGetStorage(STORAGE_KEY));
     const initialState = normalizeDayState(rawState);
 
@@ -1150,6 +1408,7 @@ async function bootstrapApp() {
     BootProgress.set(45);
     applyProfileUI();
     applyLanguage(currentLang);
+    renderDhikrChips();
 
     await new Promise((r) => setTimeout(r, 500));
     BootProgress.set(75);
@@ -1170,4 +1429,11 @@ async function bootstrapApp() {
 document.addEventListener('DOMContentLoaded', () => {
   bootstrapApp();
   setTimeout(() => BootProgress.finish(), 10000);
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    ensureCurrentDayState({ reRender: true });
+    updateNextPrayerUI();
+  }
 });
