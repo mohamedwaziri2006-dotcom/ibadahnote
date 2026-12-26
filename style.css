@@ -835,6 +835,7 @@ html[dir="rtl"] .next-prayer-card {
 }
 
 .boot-loader__bar {
+  margin-top: 75px;
   width: 100%;
   height: 6px;
   border-radius: 999px;
